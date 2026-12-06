@@ -137,11 +137,9 @@ function initHeroSlider(){
     title: el.dataset.title,
     desc:  el.dataset.desc,
     thumb: el.dataset.thumb,
-    tag:   'Service ' + String(i + 1).padStart(2, '0')
   }));
 
   const content = hero.querySelector('.hero__content');
-  const tagEl   = document.getElementById('heroTag');
   const titleEl = document.getElementById('heroTitle');
   const descEl  = document.getElementById('heroDesc');
   const numEl   = document.getElementById('heroNum');
@@ -169,8 +167,7 @@ function initHeroSlider(){
     img.onerror = () => { img.style.display = 'none'; };
     const body = document.createElement('span');
     body.className = 'hcard__body';
-    body.innerHTML = '<i class="hcard__line"></i><span class="hcard__tag"></span><span class="hcard__title"></span>';
-    body.querySelector('.hcard__tag').textContent = d.tag;
+    body.innerHTML = '<span class="hcard__title"></span>';
     body.querySelector('.hcard__title').textContent = d.title;
     b.append(img, body);
     b.addEventListener('click', () => goTo(i));
@@ -206,7 +203,6 @@ function initHeroSlider(){
   }
   function setInfo(i){
     current = i;
-    setText(tagEl, data[i].tag);
     setText(titleEl, data[i].title);
     setText(descEl, data[i].desc);
     setText(numEl, String(i + 1).padStart(2, '0'));

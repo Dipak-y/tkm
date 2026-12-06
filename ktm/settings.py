@@ -18,10 +18,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 
-# =========================================================
-# SECURITY
-# =========================================================
-
 SECRET_KEY = os.getenv(
     "SECRET_KEY",
     "django-insecure-local-development-key-change-this"
@@ -31,10 +27,6 @@ DEBUG = os.getenv("DEBUG", "True").lower() == "true"
 
 ALLOWED_HOSTS = ["*"]
 
-
-# =========================================================
-# APPLICATIONS
-# =========================================================
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -63,18 +55,10 @@ MIDDLEWARE = [
 ]
 
 
-# =========================================================
-# URL / WSGI
-# =========================================================
-
 ROOT_URLCONF = "ktm.urls"
 
 WSGI_APPLICATION = "ktm.wsgi.application"
 
-
-# =========================================================
-# TEMPLATES
-# =========================================================
 
 TEMPLATES = [
     {
@@ -91,10 +75,6 @@ TEMPLATES = [
     },
 ]
 
-
-# =========================================================
-# DATABASE
-# =========================================================
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
@@ -136,10 +116,6 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
-# =========================================================
-# INTERNATIONALIZATION
-# =========================================================
-
 LANGUAGE_CODE = "en-us"
 
 TIME_ZONE = "Asia/Kathmandu"
@@ -147,10 +123,6 @@ TIME_ZONE = "Asia/Kathmandu"
 USE_I18N = True
 USE_TZ = True
 
-
-# =========================================================
-# STATIC FILES
-# =========================================================
 
 STATIC_URL = "/static/"
 
@@ -160,16 +132,5 @@ STATICFILES_DIRS = [
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
-
-# =========================================================
-# EMAIL
-# =========================================================
-
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-
-
-# =========================================================
-# DEFAULT PRIMARY KEY
-# =========================================================
-
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
