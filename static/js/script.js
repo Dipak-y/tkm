@@ -362,24 +362,44 @@ initHeroSlider();
 function initNavScroll(){
   const nav = document.getElementById('nav');
   if(!nav) return;
-  // sections marked data-nav="light" have a white background:
-  // while the bar sits over one of them, the logo + bar switch to their light-background look
-  const lightEls = Array.prototype.slice.call(document.querySelectorAll('[data-nav="light"]'));
-  const update = () => {
-    nav.classList.toggle('is-scrolled', window.scrollY > 40);
-    const r = nav.getBoundingClientRect();
-    const y = r.top + r.height / 2;
-    const onLight = lightEls.some(el => {
-      const b = el.getBoundingClientRect();
-      return b.top <= y && b.bottom >= y;
-    });
-    nav.classList.toggle('is-light', onLight);
-  };
+  const update = () => nav.classList.toggle('is-scrolled', window.scrollY > 40);
   window.addEventListener('scroll', update, { passive:true });
   window.addEventListener('resize', update);
   update();
 }
 initNavScroll();
+
+// ============ ACTIVE NAV SECTION ============
+function initActiveNav(){
+  const navLinks = Array.from(document.querySelectorAll('.nav__links a[href^="#"]'));
+  const sections = navLinks
+    .map(link => ({ link, section: document.getElementById(link.getAttribute('href').slice(1)) }))
+    .filter(item => item.section);
+  if(!sections.length) return;
+
+  const setActive = link => {
+    navLinks.forEach(item => {
+      const active = item === link;
+      item.classList.toggle('is-active', active);
+      if(active) item.setAttribute('aria-current', 'location');
+      else item.removeAttribute('aria-current');
+    });
+  };
+  setActive(sections[0].link);
+
+  if('IntersectionObserver' in window){
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.filter(entry => entry.isIntersecting)
+        .sort((a,b) => Math.abs(a.boundingClientRect.top - innerHeight * .35) - Math.abs(b.boundingClientRect.top - innerHeight * .35));
+      if(visible.length){
+        const current = sections.find(item => item.section === visible[0].target);
+        if(current) setActive(current.link);
+      }
+    }, { rootMargin:'-30% 0px -60% 0px', threshold:0 });
+    sections.forEach(item => observer.observe(item.section));
+  }
+}
+initActiveNav();
 
 // ============ GALLERY: CLICK IMAGE TO OPEN (LIGHTBOX) ============
 function initGalleryLightbox(){
@@ -666,4 +686,31 @@ if(form){
     start();
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+
+/* ===== About: skyline backdrop behind the expertise panels ===== */
+(function(){
+if(!document.getElementById('xpBg'))return;
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function fit(c){const r=c.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
+  c.width=Math.max(1,r.width*d);c.height=Math.max(1,r.height*d);
+  const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}}
+function sky(x,w,h,st){const g=x.createLinearGradient(0,0,0,h);st.forEach(s=>g.addColorStop(s[0],s[1]));x.fillStyle=g;x.fillRect(0,0,w,h)}
+function skyline(x,r,w,base,hMax,col,win){let px=-10;while(px<w){const bw=14+r()*34,bh=hMax*(.25+r()*.75);x.fillStyle=col;x.fillRect(px,base-bh,bw,bh);
+  if(win)for(let yy=base-bh+4;yy<base-4;yy+=6)for(let xx=px+3;xx<px+bw-3;xx+=5)if(r()<.28){x.fillStyle=win[(r()*win.length)|0];x.fillRect(xx,yy,2,3)}px+=bw+r()*4}}
+
+/* page backdrop: darkened blurred skyline */
+function drawBg(){
+  const{x,w,h}=fit(document.getElementById('xpBg')),r=rng(33);
+  sky(x,w,h,[[0,'#102a63'],[.6,'#1f4a8e'],[1,'#0c2255']]);
+  skyline(x,r,w,h*.95,h*.95,'rgba(16,44,104,.9)',['#a9d2ff','#ffe1a8']);
+  skyline(x,r,w,h*1.05,h*.7,'rgba(9,28,76,.9)',['#a9d2ff']);
+}
+function drawAll(){drawBg()}
+drawAll();
+let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(drawAll,120)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+const bg=document.getElementById('xpBg');
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)addEventListener('pointermove',e=>{bg.style.transform='translateX('+((e.clientX/innerWidth-.5)*-12).toFixed(1)+'px) scale(1.03)'});
 })();
