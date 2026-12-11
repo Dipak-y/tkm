@@ -205,8 +205,8 @@ function initHeroSlider(){
     current = i;
     setText(titleEl, data[i].title);
     setText(descEl, data[i].desc);
-    setText(numEl, String(i + 1).padStart(2, '0'));
-    barEl.style.width = ((i + 1) / total * 100) + '%';
+    if(numEl) setText(numEl, String(i + 1).padStart(2, '0'));
+    if(barEl) barEl.style.width = ((i + 1) / total * 100) + '%';
     // replay the blur-in text entrance
     content.classList.remove('is-out');
     content.classList.remove('is-swapping');
