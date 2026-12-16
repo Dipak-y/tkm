@@ -1,123 +1,43 @@
-// ============ MOBILE NAV TOGGLE ============
-function initNavToggle(){
+// ============ MOBILE NAV ============
+(function(){
   const nav = document.getElementById('nav');
   const toggle = document.getElementById('navToggle');
   const links = document.getElementById('navLinks');
   if(!nav || !toggle || !links) return;
-
-  function closeNav(){
-    nav.classList.remove('is-open');
-    toggle.setAttribute('aria-expanded', 'false');
-  }
-
+  const close = () => { nav.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); };
   toggle.addEventListener('click', () => {
-    const isOpen = nav.classList.toggle('is-open');
-    toggle.setAttribute('aria-expanded', String(isOpen));
+    toggle.setAttribute('aria-expanded', String(nav.classList.toggle('is-open')));
   });
+  links.querySelectorAll('a').forEach(a => a.addEventListener('click', close));
+  document.addEventListener('click', e => { if(nav.classList.contains('is-open') && !nav.contains(e.target)) close(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') close(); });
+  const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive:true });
+  onScroll();
+})();
 
-  // close the menu after tapping a link
-  links.querySelectorAll('a').forEach(a => {
-    a.addEventListener('click', closeNav);
+// ============ ACTIVE NAV LINK ============
+(function(){
+  const items = Array.from(document.querySelectorAll('.nav__links a[href^="#"]:not(.nav__cta)'))
+    .map(link => ({ link, section: document.getElementById(link.getAttribute('href').slice(1)) }))
+    .filter(i => i.section);
+  if(!items.length || !('IntersectionObserver' in window)) return;
+  const setActive = link => items.forEach(i => {
+    const on = i.link === link;
+    i.link.classList.toggle('is-active', on);
+    on ? i.link.setAttribute('aria-current', 'location') : i.link.removeAttribute('aria-current');
   });
+  setActive(items[0].link);
+  const io = new IntersectionObserver(entries => {
+    const hit = entries.find(e => e.isIntersecting);
+    if(hit) setActive(items.find(i => i.section === hit.target).link);
+  }, { rootMargin:'-30% 0px -60% 0px' });
+  items.forEach(i => io.observe(i.section));
+})();
 
-  // close the menu if you tap/click outside it
-  document.addEventListener('click', (e) => {
-    if(nav.classList.contains('is-open') && !nav.contains(e.target)){
-      closeNav();
-    }
-  });
-}
-initNavToggle();
-
-// ============ SCROLL REVEAL ============
-function initScrollReveal(){
-  const revealTargets = document.querySelectorAll(
-    '.intro__heading, .intro__text, .emedia__left, .emedia__right, .gallery__head, .gimg, .heritage__panel'
-  );
-  revealTargets.forEach(el => el.classList.add('reveal'));
-
-  const observer = new IntersectionObserver((entries)=>{
-    entries.forEach(entry=>{
-      if(entry.isIntersecting){
-        entry.target.classList.add('in');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold:0.15 });
-
-  revealTargets.forEach(el => observer.observe(el));
-}
-initScrollReveal();
-
-// ============ SUBTLE HERO PARALLAX ============
-function initHeroParallax(){
-  const map = document.getElementById('heroMap');
-  if(!map) return;
-  window.addEventListener('scroll', ()=>{
-    const y = window.scrollY;
-    if(y < window.innerHeight){
-      map.style.transform = `translateY(${y * 0.08}px)`;
-    }
-  }, { passive:true });
-}
-initHeroParallax();
-
-// ============ ACCORDION SERVICE CARDS ============
-// CSS :hover already opens a card on pointer devices; this adds the
-// same behaviour on tap for touch devices and keeps exactly one
-// card open at a time.
-function initCardAccordion(){
-  const wrap = document.querySelector('.cards');
-  if(!wrap) return;
-  const cards = Array.from(wrap.querySelectorAll('.card'));
-
-  function openCard(card){
-    cards.forEach(c => c.classList.toggle('is-open', c === card));
-  }
-
-  function closeAll(){
-    cards.forEach(c => c.classList.remove('is-open'));
-  }
-
-  const isTouch = window.matchMedia('(hover: none)').matches;
-
-  if(isTouch){
-    cards.forEach(card => {
-      card.addEventListener('click', (e) => {
-        if(card.classList.contains('is-open')) return; // let "Read more" work
-        e.preventDefault();
-        openCard(card);
-      });
-    });
-  } else {
-    cards.forEach(card => {
-      card.addEventListener('mouseenter', () => openCard(card));
-      card.addEventListener('focus', () => openCard(card));
-      card.addEventListener('blur', () => card.classList.remove('is-open'));
-    });
-    wrap.addEventListener('mouseleave', closeAll);
-  }
-}
-initCardAccordion();
-
-// ============ GALLERY: SHOW ALL ALBUMS ============
-function initGalleryAlbums(){
-  const btn = document.getElementById('galleryAllBtn');
-  const strip = document.querySelector('.gallery__strip');
-  if(!btn || !strip) return;
-
-  btn.addEventListener('click', () => {
-    const expanded = strip.classList.toggle('is-expanded');
-    btn.textContent = expanded ? 'Show less' : 'All albums';
-  });
-}
-initGalleryAlbums();
-
-
-// ============ HERO SERVICE SLIDER ============
-// Auto-advances every 2 seconds. The active service fills the hero;
-// the remaining services sit on the right as cards. Click a card, use
-// the arrows, or just let it run.
+// ============ HERO SLIDER ============
+// Cross-fades between the six services. Dots are real buttons; autoplay pauses on
+// hover/focus, when the tab is hidden, or when scrolled away.
 function initHeroSlider(){
   const hero  = document.getElementById('hero');
   const track = document.getElementById('heroTrack');
@@ -154,6 +74,17 @@ function initHeroSlider(){
 
   // "&amp;" etc. in data-* arrive decoded already, so plain text is safe
   function setText(el, txt){ el.textContent = txt; }
+  function setTitle(el, txt){
+    const words = txt.trim().split(/\s+/);
+    el.replaceChildren();
+    if(words.length > 1){
+      el.append(document.createTextNode(words.slice(0, -1).join(' ') + ' '));
+      el.append(document.createElement('br'));
+      el.append(document.createTextNode(words[words.length - 1]));
+    }else{
+      el.textContent = txt;
+    }
+  }
 
   function makeCard(i){
     const d = data[i];
@@ -167,8 +98,17 @@ function initHeroSlider(){
     img.onerror = () => { img.style.display = 'none'; };
     const body = document.createElement('span');
     body.className = 'hcard__body';
-    body.innerHTML = '<span class="hcard__title"></span>';
-    body.querySelector('.hcard__title').textContent = d.title;
+    const title = document.createElement('strong');
+    title.className = 'hcard__title';
+    const words = d.title.trim().split(/\s+/);
+    if(words.length > 1){
+      title.append(document.createTextNode(words.slice(0, -1).join(' ') + ' '));
+      title.append(document.createElement('br'));
+      title.append(document.createTextNode(words[words.length - 1]));
+    }else{
+      title.textContent = d.title;
+    }
+    body.appendChild(title);
     b.append(img, body);
     b.addEventListener('click', () => goTo(i));
     return b;
@@ -203,7 +143,7 @@ function initHeroSlider(){
   }
   function setInfo(i){
     current = i;
-    setText(titleEl, data[i].title);
+    setTitle(titleEl, data[i].title);
     setText(descEl, data[i].desc);
     if(numEl) setText(numEl, String(i + 1).padStart(2, '0'));
     if(barEl) barEl.style.width = ((i + 1) / total * 100) + '%';
@@ -357,133 +297,85 @@ function initHeroSlider(){
 initHeroSlider();
 
 
-// ============ NAV BACKGROUND ON SCROLL ============
-// Transparent over the hero; gets its background once the page scrolls.
-function initNavScroll(){
-  const nav = document.getElementById('nav');
-  if(!nav) return;
-  const update = () => nav.classList.toggle('is-scrolled', window.scrollY > 40);
-  window.addEventListener('scroll', update, { passive:true });
-  window.addEventListener('resize', update);
-  update();
-}
-initNavScroll();
 
-// ============ ACTIVE NAV SECTION ============
-function initActiveNav(){
-  const navLinks = Array.from(document.querySelectorAll('.nav__links a[href^="#"]'));
-  const sections = navLinks
-    .map(link => ({ link, section: document.getElementById(link.getAttribute('href').slice(1)) }))
-    .filter(item => item.section);
-  if(!sections.length) return;
+// ============ GALLERY: ALL ALBUMS ============
+(function(){
+  const btn = document.getElementById('galleryAllBtn');
+  const strip = document.querySelector('.gallery__strip');
+  if(!btn || !strip) return;
+  btn.addEventListener('click', () => {
+    const open = strip.classList.toggle('is-expanded');
+    btn.textContent = open ? 'Show less' : 'All albums';
+  });
+})();
 
-  const setActive = link => {
-    navLinks.forEach(item => {
-      const active = item === link;
-      item.classList.toggle('is-active', active);
-      if(active) item.setAttribute('aria-current', 'location');
-      else item.removeAttribute('aria-current');
-    });
-  };
-  setActive(sections[0].link);
-
-  if('IntersectionObserver' in window){
-    const observer = new IntersectionObserver(entries => {
-      const visible = entries.filter(entry => entry.isIntersecting)
-        .sort((a,b) => Math.abs(a.boundingClientRect.top - innerHeight * .35) - Math.abs(b.boundingClientRect.top - innerHeight * .35));
-      if(visible.length){
-        const current = sections.find(item => item.section === visible[0].target);
-        if(current) setActive(current.link);
-      }
-    }, { rootMargin:'-30% 0px -60% 0px', threshold:0 });
-    sections.forEach(item => observer.observe(item.section));
-  }
-}
-initActiveNav();
-
-// ============ GALLERY: CLICK IMAGE TO OPEN (LIGHTBOX) ============
-function initGalleryLightbox(){
+// ============ GALLERY: LIGHTBOX ============
+(function(){
   const strip = document.querySelector('.gallery__strip');
   if(!strip) return;
-
   const box = document.createElement('div');
   box.className = 'lightbox';
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
-  box.setAttribute('aria-hidden', 'true');
+  box.setAttribute('aria-label', 'Photo viewer');
   box.innerHTML =
     '<button class="lightbox__close" type="button" aria-label="Close">&times;</button>' +
     '<button class="lightbox__nav lightbox__nav--prev" type="button" aria-label="Previous">&#10094;</button>' +
-    '<figure class="lightbox__figure"><img class="lightbox__img" alt="">' +
-    '<figcaption class="lightbox__cap"></figcaption></figure>' +
+    '<figure class="lightbox__figure"><img class="lightbox__img" alt=""><figcaption class="lightbox__cap"></figcaption></figure>' +
     '<button class="lightbox__nav lightbox__nav--next" type="button" aria-label="Next">&#10095;</button>';
   document.body.appendChild(box);
-
   const imgEl = box.querySelector('.lightbox__img');
   const capEl = box.querySelector('.lightbox__cap');
-  let items = [], idx = 0;
+  let items = [], idx = 0, opener = null;
 
-  // only figures currently visible (hidden "extra" ones are skipped until expanded)
-  const visibleItems = () => Array.from(strip.querySelectorAll('.gimg')).filter(f => f.offsetParent !== null);
-  // swap the 700x700 crop for a large uncropped version
-  const bigSrc = src => src.replace(/c_fill,w_\d+,h_\d+/, 'c_limit,w_1800');
+  const visible = () => Array.from(strip.querySelectorAll('.gimg')).filter(f => f.offsetParent !== null);
+  const big = src => src.replace(/c_fill,w_\d+,h_\d+/, 'c_limit,w_1800');
 
   function show(i){
     idx = (i + items.length) % items.length;
-    const fig = items[idx];
-    const img = fig.querySelector('img');
+    const img = items[idx].querySelector('img');
     if(!img) return;
     imgEl.classList.add('is-loading');
     imgEl.onload = () => imgEl.classList.remove('is-loading');
     imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = img.src; };
-    imgEl.src = bigSrc(img.currentSrc || img.src);
+    imgEl.src = big(img.currentSrc || img.src);
     imgEl.alt = img.alt || '';
-    const cap = fig.querySelector('figcaption span');
-    capEl.textContent = cap ? cap.textContent.replace(/\s+/g, ' ').trim() : '';
+    capEl.textContent = (idx + 1) + ' / ' + items.length;
   }
   function open(fig){
-    items = visibleItems();
+    items = visible();
     const i = items.indexOf(fig);
     if(i < 0) return;
+    opener = fig;
     show(i);
     box.classList.add('is-open');
-    box.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    if(window.__lenis) window.__lenis.stop();
     box.querySelector('.lightbox__close').focus();
   }
   function close(){
     box.classList.remove('is-open');
-    box.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    if(window.__lenis) window.__lenis.start();
     imgEl.removeAttribute('src');
+    if(opener) opener.focus();
   }
 
-  // make cards keyboard-reachable
-  strip.querySelectorAll('.gimg').forEach(f => { f.tabIndex = 0; f.setAttribute('role', 'button'); });
-
-  strip.addEventListener('click', e => {
-    const fig = e.target.closest('.gimg');
-    if(fig) open(fig);
-  });
+  strip.querySelectorAll('.gimg').forEach(f => { f.tabIndex = 0; f.setAttribute('role', 'button'); f.setAttribute('aria-label', 'Open photo'); });
+  strip.addEventListener('click', e => { const f = e.target.closest('.gimg'); if(f) open(f); });
   strip.addEventListener('keydown', e => {
-    if((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('gimg')){
-      e.preventDefault(); open(e.target);
-    }
+    if((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('gimg')){ e.preventDefault(); open(e.target); }
   });
-
   box.querySelector('.lightbox__close').addEventListener('click', close);
   box.querySelector('.lightbox__nav--prev').addEventListener('click', () => show(idx - 1));
   box.querySelector('.lightbox__nav--next').addEventListener('click', () => show(idx + 1));
-  box.addEventListener('click', e => { if(e.target === box) close(); });   // click backdrop
-
+  box.addEventListener('click', e => { if(e.target === box) close(); });
   document.addEventListener('keydown', e => {
     if(!box.classList.contains('is-open')) return;
     if(e.key === 'Escape') close();
     else if(e.key === 'ArrowLeft') show(idx - 1);
     else if(e.key === 'ArrowRight') show(idx + 1);
   });
-
-  // swipe on touch screens
   let x0 = null;
   box.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive:true });
   box.addEventListener('touchend', e => {
@@ -492,10 +384,9 @@ function initGalleryLightbox(){
     if(Math.abs(dx) > 50) show(idx + (dx < 0 ? 1 : -1));
     x0 = null;
   });
-}
-initGalleryLightbox();
+})();
 
-/* Contact form -> EmailJS */
+/* Contact form -> EmailJS (unchanged behaviour) */
 const form = document.querySelector('.contact-form');
 if(form){
   const status = form.querySelector('.form-status');
@@ -531,7 +422,6 @@ if(form){
     return true;
   };
   if(phoneInput) phoneInput.addEventListener('input', checkPhone);
-
   if(dateInput){
     dateInput.min = todayStr();
     dateInput.addEventListener('input', checkDate);
@@ -548,14 +438,8 @@ if(form){
     const label = button.innerHTML;
     button.disabled = true;
     button.innerHTML = 'Sending…';
-
     try{
-      await emailjs.sendForm(
-        'service_5lophjf',
-        'template_udnu8km',
-        form,
-        {publicKey:'OWYN_oXM6TeZTPDf-'}
-      );
+      await emailjs.sendForm('service_5lophjf', 'template_udnu8km', form, {publicKey:'OWYN_oXM6TeZTPDf-'});
       status.className = 'form-status is-visible success';
       status.textContent = 'Thank you! Your message has been sent.';
       form.reset();
@@ -568,3 +452,16 @@ if(form){
     }
   });
 }
+
+// ============ SERVICES: hover a row, preview the photo ============
+(function(){
+  const rows = Array.from(document.querySelectorAll('.sv__row'));
+  const imgs = Array.from(document.querySelectorAll('.sv__preview img'));
+  if(!rows.length || !imgs.length) return;
+  const set = i => {
+    imgs.forEach((im, n) => im.classList.toggle('is-on', n === i));
+    rows.forEach((r, n) => r.classList.toggle('is-active', n === i));
+  };
+  rows.forEach((r, i) => { r.addEventListener('mouseenter', () => set(i)); r.addEventListener('focus', () => set(i)); });
+  set(0);
+})();
