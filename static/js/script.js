@@ -301,24 +301,6 @@ function initHeroSlider(){
 initHeroSlider();
 
 
-// ============ RECENT PROJECT HIGHLIGHTS ============
-(function(){
-  const track = document.getElementById('projectTrack');
-  const prev = document.getElementById('workPrev');
-  const next = document.getElementById('workNext');
-  if(!track || !prev || !next) return;
-  const scroll = direction => {
-    const cards = Array.from(track.querySelectorAll('a'));
-    if(!cards.length) return;
-    const current = Math.round(track.scrollLeft / (cards[0].getBoundingClientRect().width + 18));
-    const target = Math.max(0, Math.min(cards.length - 1, current + direction));
-    track.scrollTo({left: cards[target].offsetLeft - track.offsetLeft, behavior:'smooth'});
-  };
-  prev.addEventListener('click', () => scroll(-1));
-  next.addEventListener('click', () => scroll(1));
-})();
-
-
 // ============ GALLERY: ALL ALBUMS ============
 (function(){
   const btn = document.getElementById('galleryAllBtn');

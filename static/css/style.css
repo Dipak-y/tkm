@@ -563,10 +563,11 @@ html.has-motion{scroll-behavior:auto}
 .hero__count{min-width:70px;justify-content:center;gap:7px}.hero__count b{font-size:20px}.hero__count span{font-size:14px}
 .blade--hero{background:var(--red);height:calc(var(--cut) + 8px);clip-path:polygon(0 calc(100% - 8px),0 100%,100% calc(100% - 22px))}
 @media(max-width:860px){
- .hero{height:auto;min-height:0;max-height:none;padding:115px var(--pad) 36px;display:flex;flex-direction:column;--rail-left:0;--hero-bottom:0}
- .hero__content{position:relative;left:auto;top:auto;bottom:auto;width:100%;min-height:310px;justify-content:flex-end;margin:0;transform:none}
+ .hero{height:auto;min-height:0;max-height:none;padding:78px var(--pad) 36px;display:flex;flex-direction:column;--rail-left:0;--hero-bottom:0}
+ .hero__content{position:relative;left:auto;top:auto;bottom:auto;width:100%;min-height:270px;justify-content:flex-end;margin:0;transform:none}
  .hero__eyebrow{margin-bottom:18px}.hero__heading{font-size:clamp(40px,10vw,64px)}
- .hero__rail{position:relative;left:auto;right:auto;bottom:auto;margin:24px calc(-1 * var(--pad)) 0 0;padding:10px 8px 14px;overflow:auto}
+ .hero__rail{position:relative;left:auto;right:auto;bottom:auto;margin:24px calc(-1 * var(--pad)) 0 0;padding:10px 8px 14px;overflow:auto;scrollbar-width:none;-ms-overflow-style:none}
+ .hero__rail::-webkit-scrollbar{display:none}
  .hcard{width:118px;height:128px}.hcard__body{padding:10px}.hcard__body>svg{width:29px;height:29px}
  .hero__controls{position:relative;left:auto;right:auto;bottom:auto;margin-top:8px}
  .hero__overlay{background:linear-gradient(0deg,rgba(10,8,9,.92),rgba(10,8,9,.4) 62%,rgba(10,8,9,.35))}
@@ -594,11 +595,6 @@ html.has-motion{scroll-behavior:auto}
 .work__head .eyebrow{font-size:20px;gap:10px;margin-bottom:16px;letter-spacing:.06em}
 .work__head .eyebrow::before{content:none}
 .work__head h3{font-size:clamp(32px,4vw,54px);line-height:1.03;letter-spacing:-.045em}
-.work__controls{display:flex;gap:12px;margin-top:26px}
-.work__arrow{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1.5px solid #dedede;border-radius:50%;background:#fff;color:#aaa;line-height:1;transition:background-color .2s ease,border-color .2s ease,color .2s ease}
-.work__arrow:last-child{border-color:rgba(212,38,26,.3);background:rgba(212,38,26,.035);color:var(--red)}
-.work__arrow:hover{background:rgba(212,38,26,.08);border-color:var(--red);color:var(--red)}
-.work__arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .hero{color:#fff}
 .hero__controls{z-index:10;display:flex;visibility:visible;opacity:1;pointer-events:auto}
 .hero__arrow{border-color:rgba(255,255,255,.72);background:rgba(0,0,0,.58);color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.3)}
@@ -617,5 +613,11 @@ html.has-motion{scroll-behavior:auto}
 .proj img{transition:transform .55s ease}
 .proj a:hover img{transform:scale(1.045)}
 .proj a>span{left:20px;bottom:18px}
-@media(max-width:760px){.work__wrap{grid-template-columns:1fr;gap:22px}.work__head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}.work__controls{flex:none;margin:0}.proj a,.proj a:first-child,.proj a:nth-child(2){flex-basis:74%;min-height:clamp(180px,48vw,270px)}}
+@media(max-width:760px){.work__wrap{grid-template-columns:1fr;gap:22px}.work__head{display:flex;align-items:flex-end;justify-content:flex-start;gap:16px}.proj a,.proj a:first-child,.proj a:nth-child(2){flex-basis:74%;min-height:clamp(180px,48vw,270px)}}
 @media(max-width:640px){.work{padding-top:84px}}
+.hero__rail{scrollbar-width:none!important;-ms-overflow-style:none!important}
+.hero__rail::-webkit-scrollbar,.hero__rail::-webkit-scrollbar-track,.hero__rail::-webkit-scrollbar-thumb{display:none!important;width:0!important;height:0!important;background:transparent!important}
+@media(max-width:430px){.intro{position:relative;border:0;box-shadow:none}.intro::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:#fff;z-index:2;pointer-events:none}}
+@media(max-width:600px){.hero,.hero__mask,.hero__slides,.hero__overlay,.blade--hero{border:0!important;outline:0!important;box-shadow:none!important}.blade--hero{background:#fff!important}.intro{position:relative;background:#fff;border:0!important;box-shadow:none!important}.intro::before{content:"";position:absolute;top:-4px;left:0;right:0;height:9px;background:#fff;z-index:10;pointer-events:none}}
+@media(max-width:860px){.hero{min-height:680px}}
+.hero__slide.is-active img{transform:scale(1.12)}
