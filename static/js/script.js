@@ -43,7 +43,7 @@ function initHeroSlider(){
   const track = document.getElementById('heroTrack');
   if(!hero || !track) return;
 
-  const INTERVAL = 2000;   // ms between slides
+  const INTERVAL = 3000;   // ms between slides
   const MOVE_MS  = 650;    // card-strip slide duration
   const EXPAND_MS = 950;   // card -> full-screen background
   const TEXT_OUT_MS = 380; // old text blurs out before new text blurs in
@@ -88,16 +88,19 @@ function initHeroSlider(){
 
   function makeCard(i){
     const d = data[i];
+    const icons = ['i-cap','i-people','i-trophy','i-cal','i-rocket','i-music'];
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'hcard';
     b.dataset.i = i;
     b.setAttribute('aria-label', 'Show ' + d.title);
-    const img = document.createElement('img');
-    img.src = d.thumb; img.alt = ''; img.loading = 'eager'; img.decoding = 'async';
-    img.onerror = () => { img.style.display = 'none'; };
     const body = document.createElement('span');
     body.className = 'hcard__body';
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '#' + icons[i % icons.length]);
+    icon.appendChild(use);
     const title = document.createElement('strong');
     title.className = 'hcard__title';
     const words = d.title.trim().split(/\s+/);
@@ -109,7 +112,8 @@ function initHeroSlider(){
       title.textContent = d.title;
     }
     body.appendChild(title);
-    b.append(img, body);
+    body.appendChild(icon);
+    b.append(body);
     b.addEventListener('click', () => goTo(i));
     return b;
   }
@@ -296,6 +300,23 @@ function initHeroSlider(){
 }
 initHeroSlider();
 
+
+// ============ RECENT PROJECT HIGHLIGHTS ============
+(function(){
+  const track = document.getElementById('projectTrack');
+  const prev = document.getElementById('workPrev');
+  const next = document.getElementById('workNext');
+  if(!track || !prev || !next) return;
+  const scroll = direction => {
+    const cards = Array.from(track.querySelectorAll('a'));
+    if(!cards.length) return;
+    const current = Math.round(track.scrollLeft / (cards[0].getBoundingClientRect().width + 18));
+    const target = Math.max(0, Math.min(cards.length - 1, current + direction));
+    track.scrollTo({left: cards[target].offsetLeft - track.offsetLeft, behavior:'smooth'});
+  };
+  prev.addEventListener('click', () => scroll(-1));
+  next.addEventListener('click', () => scroll(1));
+})();
 
 
 // ============ GALLERY: ALL ALBUMS ============

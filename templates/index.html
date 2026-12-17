@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'css/style.css' %}?v=81">
+<link rel="stylesheet" href="{% static 'css/style.css' %}?v=96">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -84,7 +84,7 @@
 
   <!-- full-bleed background: one slide per service, cross-fades -->
   <div class="hero__slides">
-    <div class="hero__slide is-active" data-title="Graduation" data-desc="Celebrate academic achievements and unforgettable milestones with beautifully organized graduation ceremony." data-thumb="{% static 'image/hero/gradu_thumb.jpg' %}">
+    <div class="hero__slide is-active" data-title="Graduation" data-desc="End-to-end planning and seamless execution for memorable graduation ceremonies." data-thumb="{% static 'image/hero/gradu_thumb.jpg' %}">
       <img src="{% static 'image/hero/slide_gradu.jpg' %}" alt="" fetchpriority="high" onerror="this.style.display='none'">
     </div>
     <div class="hero__slide" data-title="conference" data-desc="Bring people, ideas, and opportunities together through professionally organized conference." data-thumb="{% static 'image/hero/thumb_conf.jpg' %}">
@@ -113,8 +113,12 @@
 
   <!-- active service text (first service is rendered here; script swaps it) -->
   <div class="hero__content">
-    <h1 class="hero__heading" id="heroTitle">Wedding Planning</h1>
-    <p class="hero__sub" id="heroDesc">We plan and manage every detail of your wedding, from venue and décor to catering and coordination, creating a beautiful and stress-free celebration.</p>
+    <p class="hero__eyebrow"><span>Events</span><i aria-hidden="true"></i><span>Production</span><i aria-hidden="true"></i><span>Execution</span></p>
+    <h1 class="hero__heading" id="heroTitle">Graduation Events</h1>
+    <p class="hero__sub" id="heroDesc">End-to-end planning and seamless execution for memorable graduation ceremonies.</p>
+    <div class="hero__actions">
+      <a class="hero__book" href="#contact">Plan Your Event</a>
+    </div>
   </div>
 
   <!-- upcoming service cards (built by script) -->
@@ -122,12 +126,18 @@
     <div class="hero__track" id="heroTrack"></div>
   </div>
 
+  <div class="hero__controls" aria-label="Slide controls">
+    <button class="hero__arrow" id="heroPrev" type="button" aria-label="Previous event"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <div class="hero__count"><b id="heroNum">01</b><span>/ 06</span></div>
+    <button class="hero__arrow" id="heroNext" type="button" aria-label="Next event"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+  </div>
+
   <span class="blade blade--hero" aria-hidden="true"></span>
 
 </section>
 
 <!-- MARQUEE -->
-<!-- <div class="marquee" aria-hidden="true"><div class="marquee__track"><span>Graduation</span><i></i><span>Conference</span><i></i><span>Award Ceremony</span><i></i><span>Meeting &amp; Seminar</span><i></i><span>Product Launching</span><i></i><span>Concert</span><i></i><span>Graduation</span><i></i><span>Conference</span><i></i><span>Award Ceremony</span><i></i><span>Meeting &amp; Seminar</span><i></i><span>Product Launching</span><i></i><span>Concert</span><i></i></div></div> -->
+<div class="marquee" aria-hidden="true"><div class="marquee__track"><span>Graduation</span><i></i><span>Conference</span><i></i><span>Award Ceremony</span><i></i><span>Meeting &amp; Seminar</span><i></i><span>Product Launching</span><i></i><span>Concert</span><i></i><span>Graduation</span><i></i><span>Conference</span><i></i><span>Award Ceremony</span><i></i><span>Meeting &amp; Seminar</span><i></i><span>Product Launching</span><i></i><span>Concert</span><i></i></div></div>
 
 <!-- INTRO -->
 <section class="intro">
@@ -161,32 +171,32 @@
   <div class="about__photo"><div class="about__clip"><img loading="lazy" src="https://res.cloudinary.com/wr0cndgj/image/upload/c_fill,w_700,h_700,f_auto,q_auto/v1791871416/IMG_3159.webp" alt="Class of 2023 graduation backdrop"></div></div>
   <div class="about__text">
     <p class="eyebrow">About us</p>
-    <h3>Creating Lasting Impressions</h3>
-    <p>Every event is special, and we’re here to make it unforgettable. At KTM Event Planner, we bring people, ideas, and creativity together to create events that feel just right. From the first plan to the final details, we put our heart into making every moment count.</p>
-    <a class="btn btn--outline" href="#expertise">Learn More <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    <h3>Creating Lasting Event Experiences</h3>
+    <p>We specialize in designing, planning, and executing events that bring people together, celebrate achievements, and create meaningful impact.</p>
+    <a class="btn btn--outline" href="#service">Learn More <svg width="16" height="16" aria-hidden="true"><use href="#i-arrow"/></svg></a>
   </div>
-</section>
-
-<section class="expertise" id="expertise">
-  <div class="expertise__wrap">
-    <h3>Our Expertise</h3>
-    <ul class="exp">
-      <li><span class="exp__n">01</span><svg aria-hidden="true"><use href="#i-bulb"/></svg><strong>Concept &amp; Creative</strong><span class="exp__d">Event concepts, planning and creative direction</span></li>
-      <li><span class="exp__n">02</span><svg aria-hidden="true"><use href="#i-cam"/></svg><strong>AV &amp; Production</strong><span class="exp__d">Sound, lighting, LED, staging and technical production</span></li>
-      <li><span class="exp__n">03</span><svg aria-hidden="true"><use href="#i-layers"/></svg><strong>Branding &amp; Design</strong><span class="exp__d">Event branding, graphics, signage and installations</span></li>
-      <li><span class="exp__n">04</span><svg aria-hidden="true"><use href="#i-star"/></svg><strong>Entertainment</strong><span class="exp__d">Artists, performers, DJs and live entertainment</span></li>
-      <li><span class="exp__n">05</span><svg aria-hidden="true"><use href="#i-truck"/></svg><strong>Logistics &amp; Hospitality</strong><span class="exp__d">Venue, guest management, transportation and hospitality</span></li>
-    </ul>
+  <div class="about__stats" aria-label="Our expertise">
+    <div class="about__stat"><svg aria-hidden="true"><use href="#i-bulb"/></svg><span><strong>Concept &amp; Creative</strong><small>Planning and creative direction</small></span></div>
+    <div class="about__stat"><svg aria-hidden="true"><use href="#i-cam"/></svg><span><strong>AV &amp; Production</strong><small>Sound, lighting, staging and LED</small></span></div>
+    <div class="about__stat"><svg aria-hidden="true"><use href="#i-layers"/></svg><span><strong>Branding &amp; Design</strong><small>Graphics, signage and installations</small></span></div>
+    <div class="about__stat"><svg aria-hidden="true"><use href="#i-star"/></svg><span><strong>Entertainment</strong><small>Artists, performers and live acts</small></span></div>
+    <div class="about__stat"><svg aria-hidden="true"><use href="#i-truck"/></svg><span><strong>Logistics &amp; Hospitality</strong><small>Venue, guests and transportation</small></span></div>
   </div>
 </section>
 
 <!-- RECENT PROJECTS -->
 <section class="work">
   <div class="work__wrap">
-    <p class="eyebrow">Recent projects</p>
-    <div class="proj">
-      <a href="#gallery"><img loading="lazy" src="https://res.cloudinary.com/wr0cndgj/image/upload/c_fill,w_700,h_700,f_auto,q_auto/v1791871416/IMG_6502.webp" alt="Graduation group photo"><span>Classroom To Reality</span></a>
-      <a href="#gallery"><img loading="lazy" src="https://res.cloudinary.com/wr0cndgj/image/upload/c_fill,w_700,h_700,f_auto,q_auto/v1791871416/IMG_3146.webp" alt="Class of 2026 memories wall"><span>Graduation Ceremony</span></a>
+    <div class="work__head">
+      <div><p class="eyebrow">Event highlights</p><h3>Moments<br>We’ve Created</h3></div>
+      <div class="work__controls" aria-label="Project controls">
+        <button class="work__arrow" id="workPrev" type="button" aria-label="Previous projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m0 0 6-6m-6 6 6 6"/></svg></button>
+        <button class="work__arrow" id="workNext" type="button" aria-label="Next projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div class="proj" id="projectTrack">
+      <a href="#gallery"><img loading="lazy" src="https://res.cloudinary.com/wr0cndgj/image/upload/c_fill,w_700,h_700,f_auto,q_auto/v1791871416/IMG_6502.webp" alt="Classroom To Reality event backdrop"><span>Classroom To Reality</span></a>
+      <a href="#gallery"><img loading="lazy" src="https://res.cloudinary.com/wr0cndgj/image/upload/c_fill,w_700,h_700,f_auto,q_auto/v1791871416/IMG_3146.webp" alt="Graduation ceremony stage"><span>Graduation Ceremony</span></a>
     </div>
   </div>
 </section>
@@ -312,7 +322,7 @@
 <script src="{% static 'js/vendor/gsap.min.js' %}"></script>
 <script src="{% static 'js/vendor/scrollTrigger.min.js' %}"></script>
 <script src="{% static 'js/vendor/lenis.min.js' %}"></script>
-<script src="{% static 'js/script.js' %}?v=17"></script>
+<script src="{% static 'js/script.js' %}?v=21"></script>
 <script src="{% static 'js/motion.js' %}?v=5"></script>
 </body>
 </html>
